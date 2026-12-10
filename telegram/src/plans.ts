@@ -182,7 +182,7 @@ export function buildLegacyPlanRow(plan: Record<string, unknown>, chatId: string
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
     const parsed = new Date(`${date}T00:00:00Z`);
     if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return null;
-    return { chat_id: chatId, kind, run_date: date, display_date: typeof plan.jalali_display === "string" && plan.jalali_display.trim() ? plan.jalali_display.trim().slice(0, 100) : date, day_of_month: null, month_day: null, time, body, last_sent_key: lastSent };
+    return { chat_id: chatId, kind, run_date: date, display_date: typeof plan.jalali_display === "string" && plan.jalali_display.trim() ? persianDigits(asciiDigits(plan.jalali_display.trim()).slice(0, 100)) : date, day_of_month: null, month_day: null, time, body, last_sent_key: lastSent };
   }
   return null;
 }

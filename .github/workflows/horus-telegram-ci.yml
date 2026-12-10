@@ -5,11 +5,13 @@ on:
     paths:
       - "telegram/**"
       - ".github/workflows/horus-telegram-ci.yml"
+      - ".github/workflows/horus-telegram-deploy.yml"
   push:
     branches: [main]
     paths:
       - "telegram/**"
       - ".github/workflows/horus-telegram-ci.yml"
+      - ".github/workflows/horus-telegram-deploy.yml"
 
 jobs:
   typecheck:
@@ -18,10 +20,10 @@ jobs:
       run:
         working-directory: telegram
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - run: npm install --ignore-scripts
       - run: npm run check
       - run: npm run build

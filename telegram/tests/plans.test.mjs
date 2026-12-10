@@ -63,5 +63,5 @@ test('validates legacy reminder rows before importing them', () => {
   assert.equal(valid.month_day, '02-29');
   assert.equal(valid.time, '09:05');
   const legacyDate = buildLegacyPlanRow({ type: 'date', date: '2026-08-25', jalali_display: '3 شهریور 1405', time: '09:00', text: 'قرار' }, '123');
-  assert.equal(legacyDate.display_date, '3 شهریور 1405');
+  assert.equal(legacyDate.display_date, '۳ شهریور ۱۴۰۵');
 });
