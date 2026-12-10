@@ -2,6 +2,7 @@ import { getFreeModelCount, getOpenRouterCredits } from "./ai";
 import { ensureUser, writeAudit } from "./db";
 import { mapLegacyMode, registerBotCommands } from "./bot";
 import { buildLegacyPlanRow } from "./plans";
+import { isValidTelegramWebhookSecret } from "./security";
 import type { Env } from "./types";
 
 const COOKIE_NAME = "horus_admin";
@@ -243,7 +244,7 @@ export async function handleAdminRequest(request: Request, env: Env, path: strin
   }
 
   if (path === "/admin/api/register-webhook" && method === "POST") {
-    if (!env.BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET || env.TELEGRAM_WEBHOOK_SECRET.length < 16) {
+    if (!env.BOT_TOKEN || !isValidTelegramWebhookSecret(env.TELEGRAM_WEBHOOK_SECRET)) {
       return json({ error: "BOT_TOKEN یا TELEGRAM_WEBHOOK_SECRET تنظیم نشده یا ضعیف است." }, 503);
     }
     const origin = new URL(request.url).origin;

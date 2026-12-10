@@ -56,7 +56,7 @@ jobs:
           [[ -n "$CF_API_TOKEN" ]] || { echo "Missing Actions secret CLOUDFLARE_API_TOKEN"; exit 1; }
           [[ -n "$CF_ACCOUNT_ID" ]] || { echo "Missing Actions secret CLOUDFLARE_ACCOUNT_ID"; exit 1; }
           [[ -n "$BOT_TOKEN" ]] || { echo "Missing Actions secret HORUS_BOT_TOKEN"; exit 1; }
-          [[ ${#WEBHOOK_SECRET} -ge 16 ]] || { echo "HORUS_TELEGRAM_WEBHOOK_SECRET must be at least 16 characters"; exit 1; }
+          [[ "$WEBHOOK_SECRET" =~ ^[A-Za-z0-9_-]{16,256}$ ]] || { echo "HORUS_TELEGRAM_WEBHOOK_SECRET must be 16-256 characters using only A-Z, a-z, 0-9, underscore or hyphen"; exit 1; }
           [[ ${#ADMIN_PASSWORD} -ge 16 ]] || { echo "HORUS_ADMIN_PASSWORD must be at least 16 characters"; exit 1; }
           [[ ${#ADMIN_SESSION_SECRET} -ge 32 ]] || { echo "HORUS_ADMIN_SESSION_SECRET must be at least 32 characters"; exit 1; }
           [[ -n "$OPENROUTER_API_KEY" ]] || { echo "Missing Actions secret OPENROUTER_API_KEY; AI features require it"; exit 1; }

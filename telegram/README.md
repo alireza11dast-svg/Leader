@@ -43,7 +43,7 @@ npm run dry-run
 npm run deploy
 ```
 
-قواعد Secretها: رمز مدیر حداقل ۱۶ نویسه، `ADMIN_SESSION_SECRET` حداقل ۳۲ نویسه، و `TELEGRAM_WEBHOOK_SECRET` یک رشته تصادفی قوی با طول حداقل ۱۶ نویسه باشد. هیچ‌کدام را داخل Git commit نکن.
+قواعد Secretها: رمز مدیر حداقل ۱۶ نویسه، `ADMIN_SESSION_SECRET` حداقل ۳۲ نویسه، و `TELEGRAM_WEBHOOK_SECRET` یک رشته تصادفی ۱۶ تا ۲۵۶ نویسه‌ای فقط با حروف لاتین، عدد، `_` و `-` باشد؛ Telegram سایر نویسه‌ها (از جمله `+`، `/` و `=`) را نمی‌پذیرد. هیچ‌کدام را داخل Git commit نکن.
 
 ## مسیرها
 
@@ -77,7 +77,7 @@ Workflow مستقل `.github/workflows/horus-telegram-ci.yml` با npm وابس�
 ۴. در مخزن GitHub `Leader` به مسیر **Settings → Secrets and variables → Actions** برو.  
 ۵. در بخش **Variables** مقدار `HORUS_D1_DATABASE_ID` را برابر شناسه دیتابیس بگذار.  
 ۶. این Secrets را اضافه کن: `CLOUDFLARE_API_TOKEN`، `CLOUDFLARE_ACCOUNT_ID`، `HORUS_BOT_TOKEN`، `HORUS_TELEGRAM_WEBHOOK_SECRET`، `HORUS_ADMIN_PASSWORD`، `HORUS_ADMIN_SESSION_SECRET` و `OPENROUTER_API_KEY`.  
-۷. رمز مدیر دست‌کم ۱۶ نویسه، Secret نشست دست‌کم ۳۲ نویسه و Secret وبهوک دست‌کم ۱۶ نویسه باشد. توکن بات و کلیدها را در چت یا Git قرار نده.  
+۷. رمز مدیر دست‌کم ۱۶ نویسه، Secret نشست دست‌کم ۳۲ نویسه و Secret وبهوک ۱۶ تا ۲۵۶ نویسه با کاراکترهای مجاز `A-Z a-z 0-9 _ -` باشد. توکن بات و کلیدها را در چت یا Git قرار نده.  
 ۸. از تب **Actions**، Workflow با نام **HORUS Cloudflare Deploy** را باز و **Run workflow** را اجرا کن. این Workflow آزمون‌ها را اجرا می‌کند، Migration دیتابیس را اعمال و Worker را با Secretها منتشر می‌کند.
 
 این Workflow فقط با اجرای دستی شروع می‌شود و Webhook تلگرام را تغییر نمی‌دهد. پس از انتشار، ابتدا وارد `/admin` شو، فایل `memory.json` را منتقل و صحت داده‌ها و فرمان‌ها را آزمایش کن؛ فقط بعد از پذیرش نسخه جدید، دکمه ثبت Webhook را در پنل بزن.
