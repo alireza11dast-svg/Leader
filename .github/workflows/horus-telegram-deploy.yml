@@ -66,7 +66,7 @@ jobs:
           [[ -n "$OPENROUTER_API_KEY" ]] || errors+=("Actions secret OPENROUTER_API_KEY is missing")
           if (( ${#errors[@]} > 0 )); then
             echo "Production deployment configuration is incomplete:"
-            printf ' - %s\\n' "${errors[@]}"
+            printf ' - %s\n' "${errors[@]}"
             exit 1
           fi
           sed -i "s/00000000-0000-0000-0000-000000000000/$D1_ID/" wrangler.toml
