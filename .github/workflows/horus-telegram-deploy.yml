@@ -51,15 +51,24 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           set -euo pipefail
-          [[ -n "$D1_ID" ]] || { echo "Missing Actions variable HORUS_D1_DATABASE_ID"; exit 1; }
-          [[ "$D1_ID" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]] || { echo "HORUS_D1_DATABASE_ID is not a valid UUID"; exit 1; }
-          [[ -n "$CF_API_TOKEN" ]] || { echo "Missing Actions secret CLOUDFLARE_API_TOKEN"; exit 1; }
-          [[ -n "$CF_ACCOUNT_ID" ]] || { echo "Missing Actions secret CLOUDFLARE_ACCOUNT_ID"; exit 1; }
-          [[ -n "$BOT_TOKEN" ]] || { echo "Missing Actions secret HORUS_BOT_TOKEN"; exit 1; }
-          [[ "$WEBHOOK_SECRET" =~ ^[A-Za-z0-9_-]{16,256}$ ]] || { echo "HORUS_TELEGRAM_WEBHOOK_SECRET must be 16-256 characters using only A-Z, a-z, 0-9, underscore or hyphen"; exit 1; }
-          [[ ${#ADMIN_PASSWORD} -ge 16 ]] || { echo "HORUS_ADMIN_PASSWORD must be at least 16 characters"; exit 1; }
-          [[ ${#ADMIN_SESSION_SECRET} -ge 32 ]] || { echo "HORUS_ADMIN_SESSION_SECRET must be at least 32 characters"; exit 1; }
-          [[ -n "$OPENROUTER_API_KEY" ]] || { echo "Missing Actions secret OPENROUTER_API_KEY; AI features require it"; exit 1; }
+          errors=()
+          if [[ -z "$D1_ID" ]]; then
+            errors+=("Actions variable HORUS_D1_DATABASE_ID is missing")
+          elif [[ ! "$D1_ID" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
+            errors+=("HORUS_D1_DATABASE_ID must be a valid UUID")
+          fi
+          [[ -n "$CF_API_TOKEN" ]] || errors+=("Actions secret CLOUDFLARE_API_TOKEN is missing")
+          [[ -n "$CF_ACCOUNT_ID" ]] || errors+=("Actions secret CLOUDFLARE_ACCOUNT_ID is missing")
+          [[ -n "$BOT_TOKEN" ]] || errors+=("Actions secret HORUS_BOT_TOKEN is missing")
+          [[ "$WEBHOOK_SECRET" =~ ^[A-Za-z0-9_-]{16,256}$ ]] || errors+=("HORUS_TELEGRAM_WEBHOOK_SECRET must be 16-256 characters using only A-Z, a-z, 0-9, underscore or hyphen")
+          [[ ${#ADMIN_PASSWORD} -ge 16 ]] || errors+=("HORUS_ADMIN_PASSWORD must be at least 16 characters")
+          [[ ${#ADMIN_SESSION_SECRET} -ge 32 ]] || errors+=("HORUS_ADMIN_SESSION_SECRET must be at least 32 characters")
+          [[ -n "$OPENROUTER_API_KEY" ]] || errors+=("Actions secret OPENROUTER_API_KEY is missing")
+          if (( ${#errors[@]} > 0 )); then
+            echo "Production deployment configuration is incomplete:"
+            printf ' - %s\\n' "${errors[@]}"
+            exit 1
+          fi
           sed -i "s/00000000-0000-0000-0000-000000000000/$D1_ID/" wrangler.toml
           node <<'NODE'
           const fs = require('node:fs');
