@@ -1,0 +1,29 @@
+name: HORUS Telegram CI
+
+on:
+  pull_request:
+    paths:
+      - "telegram/**"
+      - ".github/workflows/horus-telegram-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "telegram/**"
+      - ".github/workflows/horus-telegram-ci.yml"
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: telegram
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm run build
+      - run: npm run dry-run
+      - run: npm test

@@ -1,0 +1,6 @@
+# Copy this file to .dev.vars for local testing. Never commit real values.
+BOT_TOKEN=
+TELEGRAM_WEBHOOK_SECRET=
+ADMIN_PASSWORD=
+ADMIN_SESSION_SECRET=
+OPENROUTER_API_KEY=

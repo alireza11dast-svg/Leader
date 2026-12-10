@@ -1,0 +1,24 @@
+name = "horus-telegram-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-09"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/admin", "/admin/*", "/telegram/*", "/health"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "horus-telegram"
+database_id = "00000000-0000-0000-0000-000000000000" # Replace with the ID returned by `wrangler d1 create`.
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+DEFAULT_CITY = "کاشان"
+LOG_LEVEL = "info"
+
+[observability]
+enabled = true

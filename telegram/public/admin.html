@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>پنل مدیریت HORUS</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0e15;--panel:#131925;--panel2:#182131;--line:#283448;--text:#eef2f8;--muted:#9aa8bb;--gold:#e1bd78;--green:#57c69b;--red:#ef7b83;--blue:#8eb8f1}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#1d2940 0,transparent 36%),var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;min-height:100vh}
+    .wrap{max-width:1120px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:13px}.mark{width:46px;height:46px;border:1px solid #6d5936;border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:23px;background:linear-gradient(145deg,#29364c,#171c28)}h1{font-size:21px;margin:0 0 5px}.sub{color:var(--muted);font-size:12px}.tag{border:1px solid var(--line);padding:8px 11px;border-radius:999px;color:var(--muted);font-size:12px}
+    .panel,.tile{background:linear-gradient(160deg,rgba(24,33,49,.97),rgba(17,23,34,.97));border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #0002}.login{max-width:430px;margin:9vh auto;padding:24px}.panel{padding:20px;margin-top:18px}.login h2,.panel h2{margin:0 0 16px;font-size:16px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 7px}input{width:100%;background:#0d1420;border:1px solid var(--line);border-radius:10px;padding:13px;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--gold)}button{border:1px solid #816b42;background:linear-gradient(140deg,#d9b36b,#b38a45);color:#171717;border-radius:10px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#1b2637;color:var(--text);border-color:var(--line)}button.danger{background:#44252b;color:#ffd9dc;border-color:#723b44}.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.tile{padding:16px}.tile .label{font-size:12px;color:var(--muted)}.tile .value{font-size:26px;font-weight:700;margin-top:9px;direction:ltr;text-align:right}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.services{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.service{border:1px solid var(--line);background:#0f1723;border-radius:12px;padding:13px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:7px}.dot.ok{background:var(--green)}.service strong{display:block;font-size:13px;margin-bottom:6px}.service small{color:var(--muted)}.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}.table th{color:var(--muted);font-weight:500}.table td{line-height:1.7}.muted{color:var(--muted)}.hidden{display:none!important}.msg{font-size:13px;margin:12px 0;color:var(--red);min-height:18px}.hint{font-size:12px;color:var(--muted);line-height:1.9}.tools{display:grid;grid-template-columns:1fr 1fr;gap:16px}.file{border:1px dashed #53627a;border-radius:12px;padding:12px;margin:10px 0}.status{font-size:12px;color:var(--muted);margin-top:8px}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#243348;color:#c5d8f2}.pill.error{background:#482a32;color:#ffc4ca}.pill.warning{background:#4b402a;color:#f5d89d}
+    @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.services{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{grid-template-columns:1fr}.top{align-items:flex-start}.tag{display:none}}
+    @media(max-width:480px){.wrap{padding:18px 12px 40px}.grid{gap:9px}.tile{padding:13px}.tile .value{font-size:22px}.panel{padding:15px}.table{font-size:11px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand"><div class="mark">✦</div><div><h1>مرکز کنترل HORUS</h1><div class="sub">مدیریت ربات تلگرام · پایش سرویس‌ها · گزارش عملیات</div></div></div>
+      <div class="tag">نسخه grammY · Cloudflare Workers</div>
+    </header>
+
+    <section id="login" class="panel login">
+      <h2>ورود مدیر سیستم</h2>
+      <p class="hint">این پنل فقط برای مدیر مجاز است. رمز عبور را در Secrets محیط Cloudflare تنظیم کنید.</p>
+      <form id="loginForm"><label for="password">رمز عبور مدیر</label><input id="password" type="password" autocomplete="current-password" required><div class="row" style="margin-top:14px"><button type="submit">ورود به پنل</button></div><div id="loginMsg" class="msg"></div></form>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="section-head"><div><h2 style="margin:0">نمای کلی سامانه</h2><p class="sub">آخرین وضعیت ذخیره‌سازی، ربات و سرویس‌های متصل</p></div><div class="row"><button id="refresh" class="secondary">به‌روزرسانی</button><button id="logout" class="danger">خروج</button></div></div>
+      <div class="grid" style="margin-top:15px">
+        <div class="tile"><div class="label">کاربران ثبت‌شده</div><div id="users" class="value">—</div></div>
+        <div class="tile"><div class="label">پروژه‌های فعال</div><div id="projects" class="value">—</div></div>
+        <div class="tile"><div class="label">یادآوری‌ها</div><div id="plans" class="value">—</div></div>
+        <div class="tile"><div class="label">خطاهای ۲۴ ساعت اخیر</div><div id="errors" class="value">—</div></div>
+        <div class="tile"><div class="label">درخواست‌های در صف</div><div id="pendingTasks" class="value">—</div></div>
+        <div class="tile"><div class="label">پردازش‌های ناموفق</div><div id="failedTasks" class="value">—</div></div>
+        <div class="tile"><div class="label">اکانت‌های Flow</div><div id="flowAccounts" class="value">—</div></div>
+      </div>
+
+      <section class="panel"><div class="section-head"><h2>سلامت اتصال‌ها</h2><button id="health" class="secondary">اجرای بررسی کامل</button></div><div id="services" class="services"><div class="service">در حال دریافت وضعیت…</div></div><div id="healthMsg" class="status"></div></section>
+
+      <section class="panel"><div class="section-head"><h2>کاربران ربات</h2><span class="pill">آخرین ۱۰۰ کاربر</span></div><div style="overflow:auto"><table class="table"><thead><tr><th>شناسه چت</th><th>نام کاربری</th><th>حالت</th><th>شهر</th><th>آخرین فعالیت</th></tr></thead><tbody id="userRows"><tr><td colspan="5" class="muted">در حال بارگذاری…</td></tr></tbody></table></div></section>
+
+      <section class="panel"><div class="section-head"><h2>صف پردازش درخواست‌ها</h2><div class="row"><button id="retryFailed" class="secondary">تلاش مجدد ناموفق‌ها</button><button id="refreshTasks" class="secondary">به‌روزرسانی صف</button></div></div><div style="overflow:auto"><table class="table"><thead><tr><th>شناسه</th><th>کاربر</th><th>نوع</th><th>وضعیت</th><th>تلاش</th><th>خطا / زمان</th></tr></thead><tbody id="taskRows"><tr><td colspan="6" class="muted">در حال بارگذاری…</td></tr></tbody></table></div></section>
+
+      <div class="tools">
+        <section class="panel"><h2>کنترل اتصال تلگرام</h2><p class="hint">پس از انتشار Worker، این عملیات آدرس webhook را ثبت می‌کند و فهرست دستورات ربات را به‌روزرسانی می‌کند. ثبت webhook ربات قدیمی را از مسیر دریافت آپدیت خارج می‌کند؛ قبل از این کار تست و انتقال اطلاعات را انجام دهید.</p><button id="webhook">ثبت / به‌روزرسانی Webhook</button><div id="webhookMsg" class="status"></div></section>
+        <section class="panel"><h2>انتقال حافظه نسخه قبلی</h2><p class="hint">فایل memory.json را از هاست نسخه Python صادر و اینجا بارگذاری کنید. هر کاربر فقط یک بار وارد می‌شود تا اجرای دوباره، داده تکراری نسازد. فایل حداکثر ۳ مگابایت.</p><div class="file"><input id="legacyFile" type="file" accept="application/json,.json"></div><button id="import" class="secondary">انتقال داده‌ها</button><div id="importMsg" class="status"></div></section>
+      </div>
+
+      <section class="panel"><div class="section-head"><h2>گزارش عملیات اخیر</h2><span class="pill">آخرین ۲۵ رویداد</span></div><div style="overflow:auto"><table class="table"><thead><tr><th>زمان</th><th>سطح</th><th>رویداد</th><th>جزئیات</th></tr></thead><tbody id="audit"><tr><td colspan="4" class="muted">در حال بارگذاری…</td></tr></tbody></table></div></section>
+      <p class="hint" style="text-align:center;margin-top:20px">HORUS · ابزار نظارت و مدیریت داخلی</p>
+    </section>
+  </main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let lastHealth = null;
+  async function api(path, options={}) {
+    const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', ...options, headers: { ...(options.headers||{}) } });
+    const data = await response.json().catch(()=>({error:'پاسخ سرور قابل خواندن نیست.'}));
+    if (!response.ok) throw new Error(data.error || `خطای ${response.status}`);
+    return data;
+  }
+  function showDashboard(show) { $('login').classList.toggle('hidden',show); $('dashboard').classList.toggle('hidden',!show); }
+  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginMsg').textContent='';try{await api('/admin/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('password').value})});$('password').value='';showDashboard(true);await refresh();}catch(err){$('loginMsg').textContent=err.message;}});
+  $('logout').addEventListener('click',async()=>{await api('/admin/api/logout',{method:'POST'}).catch(()=>{});showDashboard(false);});
+  $('refresh').addEventListener('click',refresh);
+  $('refreshTasks').addEventListener('click',refresh);
+  $('retryFailed').addEventListener('click',async()=>{try{const d=await api('/admin/api/retry-failed',{method:'POST'});$('healthMsg').textContent=d.retried+' پردازش دوباره وارد صف شد.';await refresh();}catch(e){$('healthMsg').textContent=e.message;}});
+  $('health').addEventListener('click',async()=>{ $('healthMsg').textContent='در حال بررسی منابع…';try{const d=await api('/admin/api/health-check',{method:'POST'});lastHealth=d.checks;const extra=d.details?.telegramWebhookLastError?' · خطای Webhook: '+d.details.telegramWebhookLastError:'';$('healthMsg').textContent='بررسی در '+new Date(d.checkedAt).toLocaleString('fa-IR')+' تمام شد.'+extra;await refresh();}catch(e){$('healthMsg').textContent=e.message;}});
+  $('webhook').addEventListener('click',async()=>{ $('webhookMsg').textContent='در حال ثبت…';try{const d=await api('/admin/api/register-webhook',{method:'POST'});$('webhookMsg').textContent='Webhook ثبت شد: '+d.webhook;await refresh();}catch(e){$('webhookMsg').textContent=e.message;}});
+  $('import').addEventListener('click',async()=>{const file=$('legacyFile').files[0];if(!file){$('importMsg').textContent='ابتدا فایل JSON را انتخاب کن.';return;}if(file.size>3000000){$('importMsg').textContent='اندازه فایل بیشتر از ۳ مگابایت است.';return;}if(!confirm('اطلاعات memory.json به دیتابیس جدید افزوده می‌شود. انتقال در بسته‌های کوچک انجام خواهد شد. ادامه؟'))return;$('importMsg').textContent='در حال خواندن فایل…';try{const memory=JSON.parse(await file.text());if(!memory||typeof memory!=='object'||Array.isArray(memory))throw new Error('ساختار فایل memory.json معتبر نیست.');const entries=Object.entries(memory);if(entries.length>1000)throw new Error('حداکثر ۱۰۰۰ کاربر در هر فایل پشتیبانی می‌شود.');const total={imported:0,skipped:0,projects:0,plans:0,messages:0,accounts:0};for(let i=0;i<entries.length;i+=8){const chunk=Object.fromEntries(entries.slice(i,i+8));const d=await api('/admin/api/import-legacy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(chunk)});for(const key of Object.keys(total))total[key]+=Number(d.stats?.[key]||0);$('importMsg').textContent=`در حال انتقال ${Math.min(i+8,entries.length)} از ${entries.length} کاربر…`; }$('importMsg').textContent=`انتقال تمام شد. کاربران: ${total.imported}، رد/تکراری: ${total.skipped}، پروژه: ${total.projects}، یادآوری: ${total.plans}، پیام: ${total.messages}، اکانت: ${total.accounts}`;await refresh();}catch(e){$('importMsg').textContent=e.message+' اگر عملیات نیمه‌کاره ماند، همان فایل را دوباره انتخاب کن؛ کاربران موفق قبلی تکراری وارد نمی‌شوند.';}});
+  function serviceCard(name,ok,detail=''){return `<div class="service"><strong><i class="dot ${ok?'ok':''}"></i>${escapeHtml(name)}</strong><small>${escapeHtml(detail || (ok?'پاسخ‌گو':'نیازمند بررسی'))}</small></div>`;}
+  function unknownCard(name){return `<div class="service"><strong><i class="dot"></i>${escapeHtml(name)}</strong><small>هنوز بررسی نشده</small></div>`;}
+  async function refresh(){try{const [d,t,u]=await Promise.all([api('/admin/api/overview'),api('/admin/api/tasks'),api('/admin/api/users')]);$('users').textContent=d.stats.users;$('projects').textContent=d.stats.projects;$('plans').textContent=d.stats.plans;$('errors').textContent=d.stats.errors24h;$('pendingTasks').textContent=d.stats.pendingTasks;$('failedTasks').textContent=d.stats.failedTasks;$('flowAccounts').textContent=d.stats.flowAccounts;const s=d.services;const heartbeat=s.schedulerLastRun?new Date(s.schedulerLastRun).toLocaleString('fa-IR'):'هنوز اجرا نشده';const cards=[serviceCard('دیتابیس D1',s.database),serviceCard('ربات تلگرام',s.telegram,s.telegramUsername?'@'+s.telegramUsername:(s.telegram?'متصل':'قطع')),serviceCard('Webhook تلگرام',Boolean(s.telegramWebhookUrl),s.telegramWebhookLastError||s.telegramWebhookUrl||'ثبت نشده'),serviceCard('کلید OpenRouter',s.openrouterKeyValid,s.openrouterKeyConfigured?(s.openrouterKeyValid?'کلید معتبر · اعتبار '+s.openrouterRemainingCredits+' دلار':'کلید نامعتبر یا در دسترس نیست'):'تنظیم نشده'),serviceCard('مدل‌های رایگان تأییدشده',s.verifiedFreeModels>0,s.verifiedFreeModels+' مدل'),serviceCard('زمان‌بند خودکار',Boolean(s.schedulerLastRun),heartbeat)];if(lastHealth){cards.push(serviceCard('GDELT',lastHealth.gdelt),serviceCard('ویکی‌پدیای فارسی',lastHealth.wikipedia));}else{cards.push(unknownCard('GDELT'),unknownCard('ویکی‌پدیای فارسی'));}$('services').innerHTML=cards.join('');$('audit').innerHTML=(d.audit||[]).map(r=>`<tr><td dir="ltr">${String(r.created_at||'').slice(0,19)}</td><td><span class="pill ${r.level==='error'?'error':r.level==='warning'?'warning':''}">${r.level}</span></td><td>${escapeHtml(r.event||'')}</td><td>${escapeHtml(r.detail||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">رویدادی ثبت نشده است.</td></tr>';$('userRows').innerHTML=(u.users||[]).map(r=>`<tr><td dir="ltr">${escapeHtml(r.chat_id||'')}</td><td>${escapeHtml(r.username?'@'+r.username:(r.first_name||'—'))}</td><td>${escapeHtml(r.mode||'')}</td><td>${escapeHtml(r.city||'')}</td><td dir="ltr">${escapeHtml(String(r.updated_at||r.created_at||'').slice(0,19))}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">کاربری ثبت نشده است.</td></tr>';$('taskRows').innerHTML=(t.tasks||[]).map(r=>`<tr><td dir="ltr">${r.id}</td><td dir="ltr">${escapeHtml(r.chat_id||'')}</td><td>${escapeHtml(r.kind||'')}</td><td><span class="pill ${r.status==='failed'?'error':r.status==='pending'?'warning':''}">${escapeHtml(r.status||'')}</span></td><td dir="ltr">${r.attempts}</td><td>${escapeHtml(r.error||r.updated_at||'')}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">صف خالی است.</td></tr>';}catch(e){if(e.message.includes('وارد پنل'))showDashboard(false);else $('healthMsg').textContent=e.message;}}
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  api('/admin/api/overview').then(()=>{showDashboard(true);refresh();}).catch(()=>showDashboard(false));
+</script>
+</body>
+</html>
