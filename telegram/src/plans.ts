@@ -1,7 +1,7 @@
 import type { PlanRow } from "./types";
 
 const MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
-const PERSIAN_DIGITS: Record<string, string> = { "۰":"0", "۱":"1", "۲":"2", "۳":"3", "۴":"4", "۵":"5", "۶":"6", "۷":"7", "۸":"8", "۹":"9" };
+const PERSIAN_DIGITS: Record<string, string> = { "۰":"0", "۱":"1", "۲":"2", "۳":"3", "۴":"4", "۵":"5", "۶":"6", "۷":"7", "۸":"8", "۹":"9", "٠":"0", "١":"1", "٢":"2", "٣":"3", "٤":"4", "٥":"5", "٦":"6", "٧":"7", "٨":"8", "٩":"9" };
 const UNITS: Record<string, number> = { صفر:0, یک:1, دو:2, سه:3, چهار:4, پنج:5, شش:6, هفت:7, هشت:8, نه:9 };
 const TEENS: Record<string, number> = { ده:10, یازده:11, دوازده:12, سیزده:13, چهارده:14, پانزده:15, پونزده:15, شانزده:16, هفده:17, هجده:18, نوزده:19 };
 const TENS: Record<string, number> = { بیست:20, سی:30, چهل:40, پنجاه:50, شصت:60, هفتاد:70, هشتاد:80, نود:90 };
@@ -15,7 +15,11 @@ const ORDINALS: Record<string, number> = {
 };
 
 function asciiDigits(value: string): string {
-  return value.replace(/[۰-۹]/g, (digit) => PERSIAN_DIGITS[digit] ?? digit);
+  return value.replace(/[۰-۹٠-٩]/g, (digit) => PERSIAN_DIGITS[digit] ?? digit);
+}
+
+function persianDigits(value: string): string {
+  return value.replace(/[0-9]/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
 }
 
 function wordsToNumber(value: string): number | null {
@@ -131,7 +135,7 @@ export function parsePlan(input: string): ParsedPlan | null {
       const check = new Date(`${dateString}T00:00:00Z`);
       if (Number.isNaN(check.getTime()) || check.toISOString().slice(0, 10) !== dateString) return null;
       if (!isMatchingJalaliDate(date.year, date.month, date.day, year, month, day)) return null;
-      return { kind: "date", run_date: dateString, display_date: `${match[1].trim()} ${monthName} ${match[3].trim()}`, day_of_month: null, month_day: null, time, body: match[6].trim() };
+      return { kind: "date", run_date: dateString, display_date: persianDigits(`${match[1].trim()} ${monthName} ${match[3].trim()}`), day_of_month: null, month_day: null, time, body: match[6].trim() };
     } catch { return null; }
   }
   return null;

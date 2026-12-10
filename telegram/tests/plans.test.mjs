@@ -31,6 +31,7 @@ test('parses one-time Jalali reminder using Persian ordinal and year', () => {
   assert.equal(plan.run_date, '2026-08-25');
   assert.equal(plan.display_date, 'سوم شهریور ۱۴۰۵');
   assert.match(formatPlan({ ...plan, id: 1, chat_id: '123', last_sent_key: null }, 0), /سوم شهریور ۱۴۰۵/);
+  assert.equal(parsePlan('تاریخ ٣ شهریور ١٤٠٥ 09:00 قرار').display_date, '۳ شهریور ۱۴۰۵');
   assert.equal(parsePlan('تاریخ ۳۱ مهر ۱۴۰۵ 09:00 تاریخ نامعتبر'), null);
 });
 
