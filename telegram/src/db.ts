@@ -76,9 +76,9 @@ export async function addPlan(
   plan: Omit<PlanRow, "id" | "chat_id" | "last_sent_key">,
 ): Promise<void> {
   await db.prepare(
-    `INSERT INTO plans (chat_id, kind, run_date, day_of_month, month_day, time, body)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(chatId, plan.kind, plan.run_date, plan.day_of_month, plan.month_day, plan.time, plan.body).run();
+    `INSERT INTO plans (chat_id, kind, run_date, display_date, day_of_month, month_day, time, body)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(chatId, plan.kind, plan.run_date, plan.display_date, plan.day_of_month, plan.month_day, plan.time, plan.body).run();
 }
 
 export async function listPlans(db: D1Database, chatId: string): Promise<PlanRow[]> {

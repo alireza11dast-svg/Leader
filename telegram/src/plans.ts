@@ -1,7 +1,7 @@
 import type { PlanRow } from "./types";
 
 const MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
-const PERSIAN_DIGITS: Record<string, string> = { "۰":"0", "۱":"1", "۲":"2", "۳":"3", "۴":"4", "۵":"5", "۶":"6", "۷":"7", "۸":"8", "۹":"9" };
+const PERSIAN_DIGITS: Record<string, string> = { "۰":"0", "۱":"1", "۲":"2", "۳":"3", "۴":"4", "۵":"5", "۶":"6", "۷":"7", "۸":"8", "۹":"9", "٠":"0", "١":"1", "٢":"2", "٣":"3", "٤":"4", "٥":"5", "٦":"6", "٧":"7", "٨":"8", "٩":"9" };
 const UNITS: Record<string, number> = { صفر:0, یک:1, دو:2, سه:3, چهار:4, پنج:5, شش:6, هفت:7, هشت:8, نه:9 };
 const TEENS: Record<string, number> = { ده:10, یازده:11, دوازده:12, سیزده:13, چهارده:14, پانزده:15, پونزده:15, شانزده:16, هفده:17, هجده:18, نوزده:19 };
 const TENS: Record<string, number> = { بیست:20, سی:30, چهل:40, پنجاه:50, شصت:60, هفتاد:70, هشتاد:80, نود:90 };
@@ -15,7 +15,11 @@ const ORDINALS: Record<string, number> = {
 };
 
 function asciiDigits(value: string): string {
-  return value.replace(/[۰-۹]/g, (digit) => PERSIAN_DIGITS[digit] ?? digit);
+  return value.replace(/[۰-۹٠-٩]/g, (digit) => PERSIAN_DIGITS[digit] ?? digit);
+}
+
+function persianDigits(value: string): string {
+  return value.replace(/[0-9]/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
 }
 
 function wordsToNumber(value: string): number | null {
@@ -100,13 +104,13 @@ export function parsePlan(input: string): ParsedPlan | null {
   let match = text.match(/^روزانه\s+(\d{1,2}):(\d{2})\s+(.+)$/);
   if (match) {
     const time = validTime(match[1], match[2]);
-    return time ? { kind: "daily", run_date: null, day_of_month: null, month_day: null, time, body: match[3].trim() } : null;
+    return time ? { kind: "daily", run_date: null, display_date: null, day_of_month: null, month_day: null, time, body: match[3].trim() } : null;
   }
   match = text.match(/^ماهانه\s+(\d{1,2})\s+(\d{1,2}):(\d{2})\s+(.+)$/);
   if (match) {
     const day = Number(match[1]);
     const time = validTime(match[2], match[3]);
-    return time && day >= 1 && day <= 31 ? { kind: "monthly", run_date: null, day_of_month: day, month_day: null, time, body: match[4].trim() } : null;
+    return time && day >= 1 && day <= 31 ? { kind: "monthly", run_date: null, display_date: null, day_of_month: day, month_day: null, time, body: match[4].trim() } : null;
   }
   match = text.match(/^سالانه\s+(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})\s+(.+)$/);
   if (match) {
@@ -115,7 +119,7 @@ export function parsePlan(input: string): ParsedPlan | null {
     const time = validTime(match[3], match[4]);
     const daysInMonth = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     if (!time || month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) return null;
-    return { kind: "yearly", run_date: null, day_of_month: null, month_day: `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`, time, body: match[5].trim() };
+    return { kind: "yearly", run_date: null, display_date: null, day_of_month: null, month_day: `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`, time, body: match[5].trim() };
   }
   match = text.match(/^تاریخ\s+(.+?)\s+(.+?)\s+(.+?)\s+(\d{1,2}):(\d{2})\s+(.+)$/);
   if (match) {
@@ -131,7 +135,7 @@ export function parsePlan(input: string): ParsedPlan | null {
       const check = new Date(`${dateString}T00:00:00Z`);
       if (Number.isNaN(check.getTime()) || check.toISOString().slice(0, 10) !== dateString) return null;
       if (!isMatchingJalaliDate(date.year, date.month, date.day, year, month, day)) return null;
-      return { kind: "date", run_date: dateString, day_of_month: null, month_day: null, time, body: match[6].trim() };
+      return { kind: "date", run_date: dateString, display_date: persianDigits(`${match[1].trim()} ${monthName} ${match[3].trim()}`), day_of_month: null, month_day: null, time, body: match[6].trim() };
     } catch { return null; }
   }
   return null;
@@ -142,7 +146,7 @@ export function formatPlan(plan: PlanRow, index: number): string {
   if (plan.kind === "daily") when = `هر روز ساعت ${plan.time}`;
   else if (plan.kind === "monthly") when = `هر ماه روز ${plan.day_of_month} ساعت ${plan.time}`;
   else if (plan.kind === "yearly") when = `هر سال ${plan.month_day} ساعت ${plan.time}`;
-  else when = `فقط یک‌بار در ${plan.run_date} ساعت ${plan.time}`;
+  else when = `فقط یک‌بار در ${plan.display_date || plan.run_date} ساعت ${plan.time}`;
   return `${index + 1}. [${when}]\n${plan.body}`;
 }
 
@@ -158,11 +162,11 @@ export function buildLegacyPlanRow(plan: Record<string, unknown>, chatId: string
   if (!Number.isInteger(hour) || !Number.isInteger(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
   const time = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
   const lastSent = typeof plan.last_sent === "string" && plan.last_sent.length <= 20 ? plan.last_sent : null;
-  if (kind === "daily") return { chat_id: chatId, kind, run_date: null, day_of_month: null, month_day: null, time, body, last_sent_key: lastSent };
+  if (kind === "daily") return { chat_id: chatId, kind, run_date: null, display_date: null, day_of_month: null, month_day: null, time, body, last_sent_key: lastSent };
   if (kind === "monthly") {
     const day = Number(plan.day);
     if (!Number.isInteger(day) || day < 1 || day > 31) return null;
-    return { chat_id: chatId, kind, run_date: null, day_of_month: day, month_day: null, time, body, last_sent_key: lastSent };
+    return { chat_id: chatId, kind, run_date: null, display_date: null, day_of_month: day, month_day: null, time, body, last_sent_key: lastSent };
   }
   if (kind === "yearly") {
     const match = String(plan.month_day ?? "").match(/^(\d{1,2})-(\d{1,2})$/);
@@ -171,14 +175,14 @@ export function buildLegacyPlanRow(plan: Record<string, unknown>, chatId: string
     const day = Number(match[2]);
     const daysInMonth = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     if (month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) return null;
-    return { chat_id: chatId, kind, run_date: null, day_of_month: null, month_day: `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`, time, body, last_sent_key: lastSent };
+    return { chat_id: chatId, kind, run_date: null, display_date: null, day_of_month: null, month_day: `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`, time, body, last_sent_key: lastSent };
   }
   if (kind === "date") {
     const date = String(plan.date ?? "");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
     const parsed = new Date(`${date}T00:00:00Z`);
     if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return null;
-    return { chat_id: chatId, kind, run_date: date, day_of_month: null, month_day: null, time, body, last_sent_key: lastSent };
+    return { chat_id: chatId, kind, run_date: date, display_date: typeof plan.jalali_display === "string" && plan.jalali_display.trim() ? plan.jalali_display.trim().slice(0, 100) : date, day_of_month: null, month_day: null, time, body, last_sent_key: lastSent };
   }
   return null;
 }

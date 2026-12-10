@@ -119,9 +119,9 @@ async function importLegacyMemory(env: Env, memory: Record<string, unknown>): Pr
       const mapped = buildLegacyPlanRow(plan as Record<string, unknown>, chatId);
       if (!mapped) continue;
       statements.push(env.DB.prepare(
-        `INSERT INTO plans (chat_id, kind, run_date, day_of_month, month_day, time, body, last_sent_key)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(mapped.chat_id, mapped.kind, mapped.run_date, mapped.day_of_month, mapped.month_day, mapped.time, mapped.body.slice(0, 2000), mapped.last_sent_key));
+        `INSERT INTO plans (chat_id, kind, run_date, display_date, day_of_month, month_day, time, body, last_sent_key)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(mapped.chat_id, mapped.kind, mapped.run_date, mapped.display_date, mapped.day_of_month, mapped.month_day, mapped.time, mapped.body.slice(0, 2000), mapped.last_sent_key));
       planCount += 1;
     }
 
