@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePlan, jalaliToGregorian, buildLegacyPlanRow } from '../.test-build/plans.js';
+import { parsePlan, jalaliToGregorian, buildLegacyPlanRow, formatPlan } from '../.test-build/plans.js';
 
 test('parses daily reminders with Persian digits', () => {
   const plan = parsePlan('روزانه ۰۹:۰۵ بررسی سفارش‌ها');
@@ -29,6 +29,8 @@ test('parses one-time Jalali reminder using Persian ordinal and year', () => {
   assert.equal(plan.kind, 'date');
   assert.equal(plan.body, 'قرار');
   assert.equal(plan.run_date, '2026-08-25');
+  assert.equal(plan.display_date, 'سوم شهریور ۱۴۰۵');
+  assert.match(formatPlan({ ...plan, id: 1, chat_id: '123', last_sent_key: null }, 0), /سوم شهریور ۱۴۰۵/);
   assert.equal(parsePlan('تاریخ ۳۱ مهر ۱۴۰۵ 09:00 تاریخ نامعتبر'), null);
 });
 
@@ -59,4 +61,6 @@ test('validates legacy reminder rows before importing them', () => {
   const valid = buildLegacyPlanRow({ type: 'yearly', month_day: '02-29', time: '9:05', text: 'leap day' }, '123');
   assert.equal(valid.month_day, '02-29');
   assert.equal(valid.time, '09:05');
+  const legacyDate = buildLegacyPlanRow({ type: 'date', date: '2026-08-25', jalali_display: '3 شهریور 1405', time: '09:00', text: 'قرار' }, '123');
+  assert.equal(legacyDate.display_date, '3 شهریور 1405');
 });

@@ -76,6 +76,7 @@ export interface PlanRow {
   chat_id: string;
   kind: "daily" | "monthly" | "yearly" | "date";
   run_date: string | null;
+  display_date: string | null;
   day_of_month: number | null;
   month_day: string | null;
   time: string;

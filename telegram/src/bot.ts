@@ -226,6 +226,20 @@ export function createBot(env: Env, botInfo?: BotFullInfo): Bot<Context> {
     }
   });
 
+  // The bot stores private projects, account emails and chat history. Do not let
+  // multiple group members share one chat_id-backed personal profile.
+  bot.use(async (ctx, next) => {
+    if (ctx.chat && ctx.chat.type !== "private") {
+      if (ctx.callbackQuery) {
+        await ctx.answerCallbackQuery({ text: "برای حفظ حریم خصوصی، ربات فقط در گفتگوی خصوصی فعال است." }).catch(() => undefined);
+      } else if (ctx.message && (ctx.chat.type === "group" || ctx.chat.type === "supergroup")) {
+        await ctx.reply("برای حفظ حریم خصوصی، لطفاً ربات HORUS را در گفتگوی خصوصی باز کن.").catch(() => undefined);
+      }
+      return;
+    }
+    await next();
+  });
+
   // Error boundaries work with webhooks and long polling. bot.catch alone is
   // only used by the long-polling runner.
   const safe = bot.errorBoundary(async (error) => {
