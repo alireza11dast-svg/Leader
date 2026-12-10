@@ -15,7 +15,7 @@ function tehranParts(date = new Date()): { date: string; time: string; monthDay:
 export async function runScheduled(env: Env): Promise<void> {
   const bot = createBot(env);
   await env.DB.prepare(
-    "INSERT INTO system_settings (key, value) VALUES ('last_cron_heartbeat', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP",
+    "INSERT INTO system_settings (key, value) VALUES ('last_cron_started', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP",
   ).bind(new Date().toISOString()).run();
   const now = tehranParts();
   await runDuePlans(env, bot.api, now);
@@ -24,6 +24,10 @@ export async function runScheduled(env: Env): Promise<void> {
   await enqueueDailyBusinessReviews(env, now);
   await processQueuedTasks(env, 2);
   await cleanupOldOperations(env);
+  // Mark success only after every scheduled maintenance step completes.
+  await env.DB.prepare(
+    "INSERT INTO system_settings (key, value) VALUES ('last_cron_heartbeat', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP",
+  ).bind(new Date().toISOString()).run();
 }
 
 async function cleanupOldOperations(env: Env): Promise<void> {
@@ -32,7 +36,7 @@ async function cleanupOldOperations(env: Env): Promise<void> {
     env.DB.prepare("DELETE FROM bot_tasks WHERE status IN ('completed','failed') AND updated_at < datetime('now', '-30 days')"),
     env.DB.prepare("DELETE FROM audit_events WHERE created_at < datetime('now', '-90 days')"),
     env.DB.prepare("DELETE FROM admin_auth_attempts WHERE created_at < datetime('now', '-30 days')"),
-    env.DB.prepare("DELETE FROM processed_updates WHERE status IN ('completed','failed') AND updated_at < datetime('now', '-30 days')"),
+    env.DB.prepare("DELETE FROM processed_updates WHERE updated_at < datetime('now', '-30 days')"),
   ]);
 }
 
