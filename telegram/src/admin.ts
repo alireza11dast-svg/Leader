@@ -3,6 +3,7 @@ import { ensureUser, writeAudit } from "./db";
 import { mapLegacyMode, registerBotCommands } from "./bot";
 import { buildLegacyPlanRow } from "./plans";
 import { isValidTelegramWebhookSecret } from "./security";
+import { isSchedulerHeartbeatFresh } from "./scheduler-health";
 import type { Env } from "./types";
 
 const COOKIE_NAME = "horus_admin";
@@ -238,6 +239,7 @@ export async function handleAdminRequest(request: Request, env: Env, path: strin
         openrouterRemainingCredits: credits?.remaining ?? null,
         verifiedFreeModels: modelCount,
         schedulerLastRun: heartbeat?.value ?? null,
+        schedulerHealthy: isSchedulerHeartbeatFresh(heartbeat?.value ?? null),
       },
       audit: audit.results ?? [],
     });
@@ -298,13 +300,14 @@ export async function handleAdminRequest(request: Request, env: Env, path: strin
 
   if (path === "/admin/api/health-check" && method === "POST") {
     const origin = new URL(request.url).origin;
-    const [db, telegramResponse, openrouter, gdelt, wiki, webhookResponse] = await Promise.all([
+    const [db, telegramResponse, openrouter, gdelt, wiki, webhookResponse, heartbeat] = await Promise.all([
       env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>().then(() => true).catch(() => false),
       fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/getMe`, { signal: AbortSignal.timeout(8000) }).then((r) => r.ok).catch(() => false),
       env.OPENROUTER_API_KEY ? getOpenRouterCredits(env.OPENROUTER_API_KEY).then(() => true).catch(() => false) : Promise.resolve(false),
       fetch("https://api.gdeltproject.org/api/v2/doc/doc?query=technology&mode=ArtList&format=json&maxrecords=1", { signal: AbortSignal.timeout(8000) }).then((r) => r.ok).catch(() => false),
       fetch("https://fa.wikipedia.org/w/api.php?action=query&list=search&srsearch=هوروس&format=json&origin=*&srlimit=1", { signal: AbortSignal.timeout(8000) }).then((r) => r.ok).catch(() => false),
       fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/getWebhookInfo`, { signal: AbortSignal.timeout(8000) }).then(async (r) => r.ok ? await r.json() as { ok: boolean; result?: { url?: string; pending_update_count?: number; last_error_message?: string } } : { ok: false, result: undefined }).catch(() => ({ ok: false, result: undefined })),
+      env.DB.prepare("SELECT value FROM system_settings WHERE key = 'last_cron_heartbeat'").first<{ value: string }>(),
     ]);
     const activeWebhook = webhookResponse.result?.url ?? "";
     const checks = {
@@ -314,11 +317,13 @@ export async function handleAdminRequest(request: Request, env: Env, path: strin
       openrouter,
       gdelt,
       wikipedia: wiki,
+      scheduler: isSchedulerHeartbeatFresh(heartbeat?.value ?? null),
     };
     const details = {
       telegramWebhookUrl: activeWebhook || null,
       telegramPendingUpdates: webhookResponse.result?.pending_update_count ?? 0,
       telegramWebhookLastError: webhookResponse.result?.last_error_message ?? null,
+      schedulerLastSuccessfulRun: heartbeat?.value ?? null,
     };
     await writeAudit(env.DB, Object.values(checks).every(Boolean) ? "info" : "warning", "system_health_check", JSON.stringify({ ...checks, ...details }));
     return json({ checks, details, checkedAt: new Date().toISOString() });
