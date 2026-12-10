@@ -5,11 +5,13 @@ on:
     paths:
       - "telegram/**"
       - ".github/workflows/horus-telegram-ci.yml"
+      - ".github/workflows/horus-telegram-deploy.yml"
   push:
     branches: [main]
     paths:
       - "telegram/**"
       - ".github/workflows/horus-telegram-ci.yml"
+      - ".github/workflows/horus-telegram-deploy.yml"
 
 jobs:
   typecheck:
