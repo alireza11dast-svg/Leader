@@ -1,0 +1,28 @@
+{
+  "name": "horus-telegram-grammy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HORUS Telegram bot built with grammY, Cloudflare Workers and D1",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "types": "wrangler types",
+    "test:plans": "tsc src/plans.ts --target ES2022 --module ES2022 --skipLibCheck --outDir .test-build && node --test tests/plans.test.mjs",
+    "build": "tsc --noEmit false --outDir dist",
+    "test": "npm run test:plans && npm run test:ai && python3 tests/schema_smoke.py",
+    "dry-run": "wrangler deploy --dry-run",
+    "test:ai": "tsc src/ai.ts --target ES2022 --module ES2022 --skipLibCheck --outDir .test-build && node --test tests/ai.test.mjs"
+  },
+  "dependencies": {
+    "grammy": "1.48.0"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "wrangler": "4.172.0"
+  }
+}
