@@ -16,9 +16,9 @@
 
 ## پیش‌نیازها
 
-Node.js 20 یا بالاتر، حساب Cloudflare با Workers و D1، توکن BotFather و (اختیاری) کلید OpenRouter.
+Node.js 20 یا بالاتر، حساب Cloudflare با Workers و D1، توکن BotFather و کلید OpenRouter (برای قابلیت‌های هوش مصنوعی).
 
-## راه‌اندازی
+## راه‌اندازی محلی
 
 از پوشه `telegram/`:
 
@@ -35,7 +35,6 @@ npx wrangler secret put BOT_TOKEN
 npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
 npx wrangler secret put ADMIN_PASSWORD
 npx wrangler secret put ADMIN_SESSION_SECRET
-# اختیاری:
 npx wrangler secret put OPENROUTER_API_KEY
 npm run check
 npm test
@@ -67,9 +66,26 @@ npm run deploy
 
 Workflow مستقل `.github/workflows/horus-telegram-ci.yml` با npm وابستگی‌های واقعی را نصب می‌کند و کنترل نوع، Build، Wrangler dry-run و تست‌ها را اجرا می‌کند. تا وقتی GitHub Actions سبز نشده، انتشار Production تأییدشده محسوب نمی‌شود.
 
+## انتشار دستی در Cloudflare از طریق GitHub Actions
+
+برای نگهداری کلیدها خارج از سورس کد، انتشار از مسیر دستی GitHub Actions انجام می‌شود:
+
+۱. در Cloudflare از بخش **D1** یک دیتابیس با نام `horus-telegram` بساز و شناسه UUID آن را بردار.  
+۲. در **Workers & Pages** یک Worker خالی با نام دقیق `horus-telegram-worker` بساز. این کار اجازه می‌دهد بعداً API Token فقط به همان Worker محدود شود.  
+۳. یک Cloudflare API Token با دسترسی **Workers Editor** برای همان Worker و **D1 Edit** برای دیتابیس/حساب بساز. از دسترسی گسترده‌تر از نیاز استفاده نکن.  
+۴. در مخزن GitHub `Leader` به مسیر **Settings → Secrets and variables → Actions** برو.  
+۵. در بخش **Variables** مقدار `HORUS_D1_DATABASE_ID` را برابر شناسه دیتابیس بگذار.  
+۶. این Secrets را اضافه کن: `CLOUDFLARE_API_TOKEN`، `CLOUDFLARE_ACCOUNT_ID`، `HORUS_BOT_TOKEN`، `HORUS_TELEGRAM_WEBHOOK_SECRET`، `HORUS_ADMIN_PASSWORD`، `HORUS_ADMIN_SESSION_SECRET` و `OPENROUTER_API_KEY`.  
+۷. رمز مدیر دست‌کم ۱۶ نویسه، Secret نشست دست‌کم ۳۲ نویسه و Secret وبهوک دست‌کم ۱۶ نویسه باشد. توکن بات و کلیدها را در چت یا Git قرار نده.  
+۸. از تب **Actions**، Workflow با نام **HORUS Cloudflare Deploy** را باز و **Run workflow** را اجرا کن. این Workflow آزمون‌ها را اجرا می‌کند، Migration دیتابیس را اعمال و Worker را با Secretها منتشر می‌کند.
+
+این Workflow فقط با اجرای دستی شروع می‌شود و Webhook تلگرام را تغییر نمی‌دهد. پس از انتشار، ابتدا وارد `/admin` شو، فایل `memory.json` را منتقل و صحت داده‌ها و فرمان‌ها را آزمایش کن؛ فقط بعد از پذیرش نسخه جدید، دکمه ثبت Webhook را در پنل بزن.
+
+Cloudflare برای Wrangler در محیط CI به `CLOUDFLARE_API_TOKEN` و `CLOUDFLARE_ACCOUNT_ID` نیاز دارد؛ دسترسی Worker و D1 باید جداگانه در Token مجاز شده باشد. [راهنمای رسمی GitHub Actions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) و [راهنمای Migration در D1](https://developers.cloudflare.com/d1/reference/migrations/).
+
 ## وضعیت مهاجرت
 
-این کد در شاخه مستقل `horus-grammy-migration` قرار می‌گیرد. فایل `main-9.py` و Workflow فعلی مخزن حفظ می‌شوند. شناسه D1 واقعی و Secrets باید در حساب Cloudflare صاحب پروژه تنظیم شوند. بسته آماده کدنویسی به معنی انتشار یا اتصال واقعی به تلگرام نیست.
+کد اصلی اکنون در شاخه اصلی مخزن قرار گرفته است. فایل `main-9.py` و Workflow فعلی مخزن حفظ شده‌اند. تا قبل از ایجاد دیتابیس واقعی، تنظیم Secrets، انتقال داده و تست پذیرش، نسخه grammY را جایگزین ربات فعال Python نکن.
 
 ## منابع رسمی
 
