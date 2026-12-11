@@ -11,7 +11,7 @@
 - پروژه‌ها، تحلیل روزانه، تحلیل کسب‌وکار شهری و روند شاخص‌ها.
 - فهرست اکانت‌های Flow و یادآوری بررسی شارژ پس از ۲۴ ساعت.
 - یادآوری روزانه، ماهانه، سالانه و یک‌باره با ورودی تاریخ شمسی؛ نمایش تاریخ یک‌باره نیز شمسی باقی می‌ماند.
-- حفاظت از داده‌های شخصی با محدودکردن فرمان‌ها و پردازش‌ها به گفتگوی خصوصی، نه گروه‌های مشترک.
+- حفاظت از داده‌های شخصی با محدودکردن فرمان‌ها و پردازش‌ها به گفتگوی خصوصی، نه گروه‌های مشترک؛ انتقال حافظه نیز شناسه‌های گروه/کانال را رد می‌کند.
 - پنل مدیریت، پایش سرویس‌ها، کاربران، صف پردازش، رخدادها و انتقال `memory.json`.
 - صف پایدار D1، کنترل تکرار Updateهای تلگرام و تلاش مجدد پردازش‌های ناموفق.
 - پایش زمان‌بند بر پایه آخرین اجرای موفق، نه صرفاً شروع اجرای Cron؛ وضعیت پس از ۵ دقیقه بدون موفقیت هشدار می‌دهد.
@@ -75,9 +75,9 @@ Workflow مستقل `.github/workflows/horus-telegram-ci.yml` با npm وابس�
 ۱. در Cloudflare از بخش **D1** یک دیتابیس با نام `horus-telegram` بساز و شناسه UUID آن را بردار.  
 ۲. در **Workers & Pages** یک Worker خالی با نام دقیق `horus-telegram-worker` بساز. این کار اجازه می‌دهد بعداً API Token فقط به همان Worker محدود شود.  
 ۳. یک Cloudflare API Token با دسترسی **Workers Editor** برای همان Worker و **D1 Edit** برای دیتابیس/حساب بساز. از دسترسی گسترده‌تر از نیاز استفاده نکن.  
-۴. در مخزن GitHub `Leader` به مسیر **Settings → Secrets and variables → Actions** برو.  
-۵. در بخش **Variables** مقدار `HORUS_D1_DATABASE_ID` را برابر شناسه دیتابیس بگذار.  
-۶. این Secrets را اضافه کن: `CLOUDFLARE_API_TOKEN`، `CLOUDFLARE_ACCOUNT_ID`، `HORUS_BOT_TOKEN`، `HORUS_TELEGRAM_WEBHOOK_SECRET`، `HORUS_ADMIN_PASSWORD`، `HORUS_ADMIN_SESSION_SECRET` و `OPENROUTER_API_KEY`.  
+۴. در مخزن GitHub `Leader` به **Settings → Environments** برو و محیطی با نام دقیق `production` بساز یا باز کن. Workflow انتشار به همین Environment متصل است.  
+۵. در بخش **Environment variables** مقدار `HORUS_D1_DATABASE_ID` را برابر UUID واقعی دیتابیس بگذار.  
+۶. در بخش **Environment secrets** این هفت مقدار را ثبت کن: `CLOUDFLARE_API_TOKEN`، `CLOUDFLARE_ACCOUNT_ID`، `HORUS_BOT_TOKEN`، `HORUS_TELEGRAM_WEBHOOK_SECRET`، `HORUS_ADMIN_PASSWORD`، `HORUS_ADMIN_SESSION_SECRET` و `OPENROUTER_API_KEY`. (ثبت در سطح Repository نیز پشتیبانی می‌شود، اما Environment محدودتر و مناسب‌تر برای Production است.)  
 ۷. رمز مدیر دست‌کم ۱۶ نویسه، Secret نشست دست‌کم ۳۲ نویسه و Secret وبهوک ۱۶ تا ۲۵۶ نویسه با کاراکترهای مجاز `A-Z a-z 0-9 _ -` باشد. توکن بات و کلیدها را در چت یا Git قرار نده.  
 ۸. از تب **Actions**، Workflow با نام **HORUS Cloudflare Deploy** را باز و **Run workflow** را اجرا کن. این Workflow آزمون‌ها را اجرا می‌کند، Migration دیتابیس را اعمال و Worker را با Secretها منتشر می‌کند.
 
