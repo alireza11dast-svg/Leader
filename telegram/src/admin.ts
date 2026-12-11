@@ -3,20 +3,13 @@ import { ensureUser, writeAudit } from "./db";
 import { mapLegacyMode, registerBotCommands } from "./bot";
 import { buildLegacyPlanRow } from "./plans";
 import { isValidTelegramWebhookSecret } from "./security";
+import { isPrivateTelegramChatId, normalizeLegacyTehranTimestamp } from "./legacy";
 import { isSchedulerHeartbeatFresh } from "./scheduler-health";
 import type { Env } from "./types";
 
 const COOKIE_NAME = "horus_admin";
 const SESSION_SECONDS = 8 * 60 * 60;
 const encoder = new TextEncoder();
-
-function normalizeLegacyTehranTimestamp(value: unknown): string | null {
-  if (typeof value !== "string" || !value.trim()) return null;
-  const raw = value.trim();
-  const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
-  const parsed = new Date(hasZone ? raw : `${raw}+03:30`);
-  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
-}
 
 function base64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -78,7 +71,7 @@ async function importLegacyMemory(env: Env, memory: Record<string, unknown>): Pr
   let imported = 0; let skipped = 0; let projectCount = 0; let planCount = 0; let messageCount = 0; let accountCount = 0;
   const entries = Object.entries(memory).slice(0, 8);
   for (const [chatId, raw] of entries) {
-    if (!/^-?\d{1,20}$/.test(chatId) || !raw || typeof raw !== "object" || Array.isArray(raw)) { skipped += 1; continue; }
+    if (!isPrivateTelegramChatId(chatId) || !raw || typeof raw !== "object" || Array.isArray(raw)) { skipped += 1; continue; }
     const user = raw as Record<string, unknown>;
     const marker = `legacy_import:${chatId}`;
     const done = await env.DB.prepare("SELECT value FROM system_settings WHERE key = ?").bind(marker).first<{ value: string }>();
@@ -109,9 +102,13 @@ async function importLegacyMemory(env: Env, memory: Record<string, unknown>): Pr
 
     const projects = Array.isArray(user.projects) ? user.projects : [];
     for (const item of projects.slice(0, 100)) {
-      const body = typeof item === "string" ? item : item && typeof item === "object" ? String((item as Record<string, unknown>).text ?? "") : "";
+      const project = item && typeof item === "object" ? item as Record<string, unknown> : null;
+      const body = typeof item === "string" ? item : project ? String(project.text ?? "") : "";
       if (!body.trim()) continue;
-      statements.push(env.DB.prepare("INSERT INTO projects (chat_id, text) VALUES (?, ?)").bind(chatId, body.slice(0, 4000)));
+      const createdAt = normalizeLegacyTehranTimestamp(project?.added_at);
+      statements.push(env.DB.prepare(
+        "INSERT INTO projects (chat_id, text, created_at) VALUES (?, ?, COALESCE(?, CURRENT_TIMESTAMP))",
+      ).bind(chatId, body.slice(0, 4000), createdAt));
       projectCount += 1;
     }
 
