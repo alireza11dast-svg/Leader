@@ -21,7 +21,12 @@ test("interprets legacy naive timestamps as Tehran local time", () => {
   assert.equal(normalizeLegacyTehranTimestamp("2026-12-10T12:00:00"), "2026-12-10T08:30:00.000Z");
 });
 
-test("rejects invalid legacy timestamps", () => {
+test("interprets date-only legacy values as midnight in Tehran", () => {
+  assert.equal(normalizeLegacyTehranTimestamp("2026-12-10"), "2026-12-09T20:30:00.000Z");
+});
+
+test("rejects invalid calendar dates and timestamps", () => {
+  assert.equal(normalizeLegacyTehranTimestamp("2026-02-31"), null);
   assert.equal(normalizeLegacyTehranTimestamp("not-a-date"), null);
   assert.equal(normalizeLegacyTehranTimestamp(null), null);
 });
